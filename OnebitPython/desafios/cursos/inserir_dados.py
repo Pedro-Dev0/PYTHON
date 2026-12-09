@@ -38,4 +38,4 @@ def cadastrar_curso(titulo: str, instrutor: str, duracao_horas: int, nivel: str)
         raise RuntimeError("Erro ao cadastrar curso no banco de dados") from exc
 
 
-criar_tabela_cursos()
+#criar_tabela_cursos() já criado o banco
