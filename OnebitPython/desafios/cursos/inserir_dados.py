@@ -18,6 +18,12 @@ def criar_tabela_cursos() -> None:
             cur.execute(query)
 
 def cadastrar_curso(titulo: str, instrutor: str, duracao_horas: int, nivel: str) -> int:
+    if duracao_horas <= 0:
+        raise ValueError("Horas negativas ou zeradas insira novamente!")
+    elif nivel not in ('INICIANTE', 'INTERMEDIARIO', 'AVANCADO'):
+        raise ValueError("Colocado um nivel incoerente")
+    elif not titulo.strip() or not instrutor.strip():
+        raise ValueError("Está faltando titulo ou instrutor arrume!")
     query = """
         INSERT INTO cursos (titulo, instrutor, duracao_horas, nivel)
         VALUES (
