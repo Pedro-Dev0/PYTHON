@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from modelos import *
 
 load_dotenv()
 
@@ -26,6 +27,8 @@ def obter_engine():
     return engine
 
 engine = obter_engine()
+
+Base.metadata.create_all(engine)
 
 if __name__ == "__main__":
     with engine.connect() as conn:

@@ -1,0 +1,17 @@
+from typing import Optional
+from sqlalchemy import String, Text
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+class Base(DeclarativeBase): 
+    pass
+
+class Usuaria(Base):
+    __tablename__ = "usuarios"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nome: Mapped[str] = mapped_column(String(50))
+    email: Mapped[Optional[str]] = mapped_column(String(100), unique=True)
+    telefone: Mapped[str] = mapped_column(Text)
+
+    def __repr__(self) -> str:
+        return f"Usuario(id={self.id!r}, nome={self.nome!r})"
