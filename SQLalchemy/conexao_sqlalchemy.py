@@ -7,7 +7,7 @@ from modelos import *
 load_dotenv()
 
 db_user = os.getenv("DB_USER")
-db_password = os.getenv("DB_PASSWORD" , "Admin@123")
+db_password = os.getenv("DB_PASSWORD" , "Admin123")
 db_host = os.getenv("DB_HOST", "localhost")
 db_port = int(os.getenv("DB_PORT", "5432"))
 db_name = os.getenv("DB_NAME")
@@ -27,8 +27,6 @@ def obter_engine():
     return engine
 
 engine = obter_engine()
-
-Base.metadata.create_all(engine)
 
 if __name__ == "__main__":
     with engine.connect() as conn:
