@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from sqlalchemy.orm import sessionmaker
 from modelos import *
 
 load_dotenv()
@@ -28,7 +29,17 @@ def obter_engine():
 
 engine = obter_engine()
 
+SessionLocal = sessionmaker(bind=engine)
+
 if __name__ == "__main__":
+    try:
+        with SessionLocal() as session:
+            novo_usuario = Usuario(nome="Pedro Sampaio", email="{novo_usuario.nome}@exemplo.com")
+            session.add(novo_usuario)
+            session.commit()
+    except Exception as e:
+        print(f"Erro capturado! A transação sofreu rollback automático. Detalhe: {e}")
+
     with engine.connect() as conn:
         query = text("SELECT 'Olá do SQLAlchemy 2.0 Moderno!' AS mensagem")
 
