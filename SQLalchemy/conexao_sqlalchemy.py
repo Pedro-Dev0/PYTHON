@@ -6,15 +6,12 @@ from modelos import *
 
 load_dotenv()
 
-def obter_engine():
-    db_user = os.getenv("DB_USER")
-    db_password = os.getenv("DB_PASSWORD" , "Admin@123")
-    db_host = os.getenv("DB_HOST", "localhost")
-    db_port = int(os.getenv("DB_PORT", "5432"))
-    db_name = os.getenv("DB_NAME")
-
-    #DATABASE_URL = f"postgresql+psycopg://usuario:senha@host:porta/nome_banco"
-    DATABASE_URL = URL.create(
+db_user = os.getenv("DB_USER")
+db_password = os.getenv("DB_PASSWORD" , "Admin@123")
+db_host = os.getenv("DB_HOST", "localhost")
+db_port = int(os.getenv("DB_PORT", "5432"))
+db_name = os.getenv("DB_NAME")
+DATABASE_URL = URL.create(
         "postgresql+psycopg",
         username=db_user,
         password=db_password,
@@ -23,6 +20,9 @@ def obter_engine():
         database=db_name,
     )
 
+def obter_engine():
+    #DATABASE_URL = f"postgresql+psycopg://usuario:senha@host:porta/nome_banco"
+    
     engine = create_engine(DATABASE_URL, echo=True)
     return engine
 
