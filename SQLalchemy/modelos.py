@@ -13,7 +13,7 @@ class Usuario(Base):
     email: Mapped[Optional[str]] = mapped_column(String(100), unique=True)
    #telefone: Mapped[str] = mapped_column(Text)
 
-    enderecos: Mapped[list["Endereco"]] = relationship(back_populates="usuario", init=False)
+    enderecos: Mapped[list["Endereco"]] = relationship(back_populates="usuario", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"Usuario(id={self.id!r}, nome={self.nome!r}, email={self.email!r})"
