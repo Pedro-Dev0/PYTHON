@@ -1,40 +1,63 @@
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.exc import IntegrityError
 from conexao import SessionLocal
 from modelos import Cliente, Pedido
 from decimal import Decimal
 
 def criar_cliente(nome: str, email: str | None = None) -> Cliente:
+    email_limpo = email.strip() if email and email.strip() else None
     with SessionLocal() as session:
-        cliente = Cliente(nome=nome, email=email)
+        cliente = Cliente(nome=nome, email=email_limpo)
         session.add(cliente)
         try:
             session.commit()
         except IntegrityError:
             session.rollback()
-            raise ValueError("Já existe o mesmo cadastrado com o e-mail '{email}'")
+            raise ValueError(f"Não foi possível registrar o cliente com o email: {email_limpo}")
         session.refresh(cliente)
         return cliente
 
 def listar_clientes() -> list[Cliente]:
     with SessionLocal() as session:
-        stmt = select(Cliente).order_by(Cliente.id)
+        stmt = select(Cliente).options(selectinload(Cliente.pedidos)).order_by(Cliente.id)
         return list(session.scalars(stmt).all())
 
-def criar_pedido(cliente_id: int, item: str, valor: Decimal | float | str) -> Pedido:
-    valor_decimal = valor if isinstance(valor, Decimal) else Decimal(str(valor))
-
+def buscar_cliente_por_id(cliente_id: int) -> Cliente | None:
     with SessionLocal() as session:
-        cliente = session.get(Cliente, cliente_id)
-        if cliente is None:
-            raise ValueError(f"Cliente com id {cliente_id} não encontrado")
+        cliente = select(Cliente).options(selectinload(Cliente.pedidos)).where(Cliente.id == cliente_id)
+        return cliente
 
-        pedido = Pedido(item=item, valor=valor_decimal, cliente_id=cliente_id)
-        session.add(pedido)
+def buscar_cliente_por_nome(nome: str) -> Cliente | None:
+    with SessionLocal() as session:
+        stmt = select(Cliente).options(selectinload(Cliente.pedidos)).where(Cliente.nome.ilike(nome))
+        return session.scalars(stmt).first()
+
+def criar_cliente_com_pedidos(nome: str, itens: list[tuple[str, Decimal]], email: str | None = None) -> Cliente:
+    email_limpo = email.strip() if email and email.strip() else None
+    with SessionLocal() as session:
+        cliente = Cliente(nome=nome, email=email_limpo)
+        for nome_item, valor_item in itens:
+            pedido = Pedido(item=nome_item, valor=valor_item)
+            cliente.pedidos.append(pedido)
+        session.add(cliente)
         try:
             session.commit()
         except IntegrityError:
             session.rollback()
-            raise ValueError("Não foi possível salvar o pedido devido a restrição no banco.")
-        session.refresh(pedido)
-        return pedido
+            raise ValueError(f"Não foi possível registrar o cliente com o email: {email_limpo}")
+        stmt = (
+            select(Cliente).options(selectinload(Cliente.pedidos)).where(Cliente.id == cliente.id)
+        )
+        return session.scalars(stmt).one()
+
+def exibir_cliente_e_pedidos(nome: str) -> None:
+    with SessionLocal() as session:
+        stmt = select(Cliente).options(selectinload(Cliente.pedidos)).where(Cliente.nome.ilike(nome))
+        cliente = session.scalars(stmt).first()
+        if cliente is None:
+            print(f"Cliente de nome: {nome} não encontrado!")
+            return
+        print(f"Cliente: {cliente.nome}")
+        for pedido in cliente.pedidos:
+            print(f" -{pedido.item}: R$ {pedido.valor}")
