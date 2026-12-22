@@ -61,3 +61,25 @@ def exibir_cliente_e_pedidos(nome: str) -> None:
         print(f"Cliente: {cliente.nome}")
         for pedido in cliente.pedidos:
             print(f" -{pedido.item}: R$ {pedido.valor}")
+
+def remover_pedido_de_cliente(nome_cliente: str, nome_item: str) -> bool:
+    with SessionLocal() as session:
+        stmt = select(Cliente).options(selectinload(Cliente.pedidos)).where(Cliente.nome.ilike(nome_cliente))
+        cliente = session.scalars(stmt).first()
+        if cliente is None:
+            return False
+
+        pedido_alvo = None
+        for pedido in cliente.pedidos:
+            if pedido.item.lower() == nome_item.strip().lower():
+                pedido_alvo = pedido
+                break
+
+        if pedido_alvo is None:
+            return False
+
+        cliente.pedidos.remove(pedido_alvo)
+        session.commit()
+        return True
+
+
